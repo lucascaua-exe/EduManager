@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso negado{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <h1 class="display-6 text-edumanager-primary">403 — Acesso negado</h1>
+    <p class="text-muted mb-4">Você não tem permissão para acessar esta página.</p>
+    <a href="{% url 'dashboard' %}" class="btn btn-edumanager">Voltar ao início</a>
+</div>
+{% endblock %}

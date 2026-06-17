@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Cursos{% endblock %}
+{% block topbar_title %}Gestão Acadêmica{% endblock %}
+
+{% block content %}
+<div class="academic-page">
+    <section class="academic-hero animate-in">
+        <div class="academic-hero__content">
+            <span class="academic-hero__eyebrow">Estrutura curricular</span>
+            <h1>Gestão Acadêmica</h1>
+            <p>Cursos, turmas e disciplinas organizados em um painel unificado.</p>
+        </div>
+        <div class="academic-hero__stats">
+            <div class="academic-stat-chip">
+                <strong>{{ total_cursos }}</strong>
+                <span>Cursos</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ total_turmas }}</strong>
+                <span>Turmas</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ total_disciplinas }}</strong>
+                <span>Disciplinas</span>
+            </div>
+        </div>
+    </section>
+
+    {% if cursos %}
+    <div class="academic-courses-grid">
+        {% for curso in cursos %}
+        <article class="card card-edumanager academic-course-card animate-in">
+            <header class="academic-course-card__header">
+                <div class="academic-course-card__title">
+                    <span class="academic-course-card__code">{{ curso.codigo }}</span>
+                    <h2>{{ curso.nome }}</h2>
+                </div>
+                <span class="academic-course-card__hours">{{ curso.carga_horaria }}h</span>
+            </header>
+
+            <div class="academic-course-card__body">
+                <div class="academic-course-card__panels">
+                    <section class="academic-panel">
+                        <div class="academic-panel__head">
+                            <i class="bi bi-collection"></i>
+                            <h3>Turmas</h3>
+                            <span class="academic-panel__count">{{ curso.num_turmas }}</span>
+                        </div>
+                        <ul class="academic-list">
+                            {% for turma in curso.turmas.all %}
+                            {% if turma.ativo %}
+                            <li class="academic-list__item">
+                                <div class="academic-list__info">
+                                    <strong>{{ turma.codigo }}</strong>
+                                    <span>{{ turma.nome }} · {{ turma.ano_letivo }}</span>
+                                </div>
+                                <a href="{% url 'academic:turma_detail' turma.pk %}" class="btn btn-sm btn-outline-edumanager academic-list__action">
+                                    Abrir
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% empty %}
+                            <li class="academic-list__empty">Nenhuma turma cadastrada.</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+
+                    <section class="academic-panel">
+                        <div class="academic-panel__head">
+                            <i class="bi bi-book"></i>
+                            <h3>Disciplinas</h3>
+                            <span class="academic-panel__count">{{ curso.num_disciplinas }}</span>
+                        </div>
+                        <ul class="academic-list academic-list--compact">
+                            {% for disc in curso.disciplinas.all %}
+                            {% if disc.ativo %}
+                            <li class="academic-list__item academic-list__item--disc">
+                                <div class="academic-list__info">
+                                    <strong>{{ disc.codigo }}</strong>
+                                    <span>{{ disc.nome }}</span>
+                                </div>
+                                <span class="academic-list__meta">{{ disc.carga_horaria }}h</span>
+                            </li>
+                            {% endif %}
+                            {% empty %}
+                            <li class="academic-list__empty">Nenhuma disciplina cadastrada.</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state animate-in">
+        <i class="bi bi-mortarboard"></i>
+        <p>Nenhum curso cadastrado.</p>
+        <a href="/admin/" class="btn btn-edumanager btn-sm">Abrir painel admin</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

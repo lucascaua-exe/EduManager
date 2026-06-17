@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-edumanager}
+      POSTGRES_USER: ${DB_USER:-edumanager}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-edumanager}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-edumanager}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    volumes:
+      - .:/app
+    command: >
+      sh -c "python manage.py migrate &&
+             if [ \"$$POPULATE_DEMO\" = \"true\" ]; then python manage.py populate_demo; fi &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DEBUG: "True"
+      SECRET_KEY: ${SECRET_KEY:-docker-dev-secret-key-change-in-production}
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${DB_NAME:-edumanager}
+      DB_USER: ${DB_USER:-edumanager}
+      DB_PASSWORD: ${DB_PASSWORD:-edumanager}
+      DB_HOST: db
+      DB_PORT: 5432
+      POPULATE_DEMO: ${POPULATE_DEMO:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

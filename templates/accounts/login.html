@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#004A80">
+    <meta name="description" content="EduManager — Sistema de Gestão Escolar">
+    <title>Login — EduManager</title>
+    <link rel="preload" href="{% static 'img/logo.png' %}" as="image" type="image/png">
+    <link rel="preload" href="{% static 'img/login/slide-1.jpg' %}" as="image" type="image/jpeg" fetchpriority="high">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/edumanager.css' %}" rel="stylesheet">
+</head>
+<body class="login-body">
+    <div class="login-page">
+        <main class="login-main">
+            <div class="login-main__content login-glass-card">
+                {% include 'partials/logo.html' with variant='card' %}
+
+                <header class="login-main__header">
+                    <h1>Entrar na sua conta</h1>
+                    <p>Gestão escolar completa — notas, frequência e boletins.</p>
+                </header>
+
+                {% if form.errors %}
+                <div class="login-alert" role="alert">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>{{ form.non_field_errors|first|default:"Usuário ou senha inválidos." }}</span>
+                </div>
+                {% endif %}
+
+                <form method="post" class="login-form" novalidate>
+                    {% csrf_token %}
+
+                    <div class="login-field-group">
+                        <label for="id_username">Usuário</label>
+                        <div class="login-input-wrap">
+                            <i class="bi bi-person login-input-icon" aria-hidden="true"></i>
+                            {{ form.username }}
+                        </div>
+                        {% if form.username.errors %}
+                        <span class="login-field-error">{{ form.username.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="login-field-group">
+                        <label for="id_password">Senha</label>
+                        <div class="login-input-wrap">
+                            <i class="bi bi-lock login-input-icon" aria-hidden="true"></i>
+                            {{ form.password }}
+                        </div>
+                        {% if form.password.errors %}
+                        <span class="login-field-error">{{ form.password.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-edumanager btn-login-submit">
+                        Entrar
+                    </button>
+                </form>
+
+                <footer class="login-footer-note">
+                    <small>&copy; {% now "Y" %} EduManager</small>
+                </footer>
+            </div>
+        </main>
+
+        <aside class="login-visual" aria-hidden="true"
+               style="--login-fallback: url('{% static 'img/login/slide-1.jpg' %}');">
+            <div class="login-carousel__track">
+                <div class="login-carousel__slide" style="background-image: url('{% static 'img/login/slide-1.jpg' %}');"></div>
+                <div class="login-carousel__slide" data-bg="{% static 'img/login/slide-2.jpg' %}"></div>
+                <div class="login-carousel__slide" data-bg="{% static 'img/login/slide-3.jpg' %}"></div>
+                <div class="login-carousel__slide" data-bg="{% static 'img/login/slide-4.jpg' %}"></div>
+                <div class="login-carousel__slide" data-bg="{% static 'img/login/slide-5.jpg' %}"></div>
+                <div class="login-carousel__slide" data-bg="{% static 'img/login/slide-6.jpg' %}"></div>
+            </div>
+            <div class="login-visual__overlay"></div>
+            <div class="login-visual__caption">
+                <h2 class="login-visual__headline">
+                    Educação conectada<br>
+                    <span>à gestão do dia a dia.</span>
+                </h2>
+            </div>
+        </aside>
+    </div>
+    <script>
+        (function () {
+            var slides = document.querySelectorAll('.login-carousel__slide[data-bg]');
+            if (!slides.length) return;
+
+            function loadSlide(slide) {
+                var src = slide.getAttribute('data-bg');
+                if (!src) return;
+                var img = new Image();
+                img.decoding = 'async';
+                img.onload = function () {
+                    slide.style.backgroundImage = "url('" + src + "')";
+                };
+                img.src = src;
+            }
+
+            function loadRest() {
+                slides.forEach(loadSlide);
+            }
+
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(loadRest, { timeout: 1500 });
+            } else {
+                setTimeout(loadRest, 200);
+            }
+        })();
+    </script>
+</body>
+</html>

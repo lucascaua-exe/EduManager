@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}Boletim{% endblock %}
+{% block topbar_title %}Meu Boletim{% endblock %}
+
+{% block content %}
+<div class="boletim-page">
+    <section class="academic-hero animate-in">
+        <div class="academic-hero__content">
+            <span class="academic-hero__eyebrow">Desempenho acadêmico</span>
+            <h1>Olá, {{ user.first_name|default:user.username }}</h1>
+            {% if matricula_selecionada %}
+            <p>{{ matricula_selecionada.turma.curso.nome }} · {{ matricula_selecionada.turma.codigo }} · Ano {{ matricula_selecionada.turma.ano_letivo }}</p>
+            {% else %}
+            <p>Acompanhe suas notas, frequência e situação final por disciplina.</p>
+            {% endif %}
+        </div>
+        {% if matricula_selecionada %}
+        <div class="boletim-hero__actions">
+            <a href="{% url 'reports:pdf_aluno' matricula_selecionada.pk %}" class="btn btn-edumanager">
+                <i class="bi bi-file-earmark-pdf"></i> Baixar PDF
+            </a>
+        </div>
+        {% endif %}
+    </section>
+
+    {% if matriculas.count > 1 %}
+    <form method="get" class="boletim-turma-select animate-in animate-in-delay-1">
+        <label for="matriculaSelect">Turma matriculada</label>
+        <select name="matricula" id="matriculaSelect" class="form-select professor-field" onchange="this.form.submit()">
+            {% for m in matriculas %}
+            <option value="{{ m.pk }}" {% if matricula_selecionada.pk == m.pk %}selected{% endif %}>
+                {{ m.turma.codigo }} — {{ m.turma.nome }} ({{ m.turma.ano_letivo }})
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+    {% endif %}
+
+    {% if matricula_selecionada %}
+    <div class="boletim-summary animate-in animate-in-delay-2">
+        <div class="academic-stat-chip">
+            <strong>{{ stats.total_disciplinas }}</strong>
+            <span>Disciplinas</span>
+        </div>
+        <div class="academic-stat-chip boletim-stat-chip--ok">
+            <strong>{{ stats.aprovadas }}</strong>
+            <span>Aprovadas</span>
+        </div>
+        <div class="academic-stat-chip boletim-stat-chip--warn">
+            <strong>{{ stats.pendentes }}</strong>
+            <span>Pendentes</span>
+        </div>
+        <div class="academic-stat-chip boletim-stat-chip--danger">
+            <strong>{{ stats.reprovadas }}</strong>
+            <span>Reprovadas</span>
+        </div>
+        <div class="academic-stat-chip">
+            <strong>{% if stats.media_geral %}{{ stats.media_geral }}{% else %}—{% endif %}</strong>
+            <span>Média geral</span>
+        </div>
+        <div class="academic-stat-chip">
+            <strong>{% if stats.frequencia_media %}{{ stats.frequencia_media }}%{% else %}—{% endif %}</strong>
+            <span>Frequência média</span>
+        </div>
+    </div>
+
+    {% if pendencias %}
+    <section class="boletim-pendencias animate-in animate-in-delay-3">
+        <div class="boletim-pendencias__head">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <h2>Itens que precisam de atenção</h2>
+        </div>
+        <ul class="boletim-pendencias__list">
+            {% for p in pendencias %}
+            <li>
+                <strong>{{ p.disciplina }}</strong>
+                <span>{{ p.motivo }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
+    <section class="card card-edumanager boletim-table-card animate-in animate-in-delay-4">
+        <div class="professor-history-card__head">
+            <div>
+                <h2>Disciplinas</h2>
+                <p>Notas, frequência e situação final de cada componente curricular.</p>
+            </div>
+        </div>
+        <div class="boletim-table-card__body">
+            {% if boletim %}
+            <div class="table-responsive">
+                <table class="table table-edumanager table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Disciplina</th>
+                            <th>Professor</th>
+                            <th>Média</th>
+                            <th>Frequência</th>
+                            <th>Situação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in boletim %}
+                        <tr>
+                            <td>
+                                <span class="boletim-discipline-name">{{ item.disciplina.nome }}</span>
+                                <small class="boletim-discipline-code">{{ item.disciplina.codigo }}</small>
+                            </td>
+                            <td>{{ item.professor.get_full_name }}</td>
+                            <td>
+                                {% if item.media %}
+                                <span class="professor-grade {% if item.media >= 7 %}professor-grade--ok{% else %}professor-grade--low{% endif %}">
+                                    {{ item.media }}
+                                </span>
+                                {% else %}
+                                <span class="boletim-empty-value">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="boletim-freq">
+                                    <div class="boletim-freq__bar {% if item.frequencia_percentual >= 75 %}boletim-freq__bar--ok{% else %}boletim-freq__bar--low{% endif %}">
+                                        <span style="width: {{ item.frequencia_percentual }}%;"></span>
+                                    </div>
+                                    <small>{{ item.frequencia_percentual }}%</small>
+                                </div>
+                            </td>
+                            <td>
+                                {% if item.situacao_codigo == 'aprovado' %}
+                                <span class="badge badge-aprovado">{{ item.situacao }}</span>
+                                {% elif item.situacao_codigo == 'reprovado' %}
+                                <span class="badge badge-reprovado">{{ item.situacao }}</span>
+                                {% else %}
+                                <span class="badge badge-pendente">{{ item.situacao }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="boletim-help">
+                <i class="bi bi-info-circle"></i>
+                <p>Aprovação exige média mínima de <strong>7,0</strong> e frequência mínima de <strong>75%</strong>.</p>
+            </div>
+            {% else %}
+            <div class="empty-state py-4">
+                <i class="bi bi-journal-x"></i>
+                <p class="mb-0">Nenhuma disciplina vinculada à sua turma.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    {% else %}
+    <div class="empty-state animate-in">
+        <i class="bi bi-inbox"></i>
+        <p>Você não possui matrícula ativa no momento.</p>
+        <a href="{% url 'academic:minhas_matriculas' %}" class="btn btn-outline-edumanager btn-sm mt-2">Ver matrículas</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

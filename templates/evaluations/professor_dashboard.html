@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Minhas Disciplinas{% endblock %}
+{% block topbar_title %}Painel do Professor{% endblock %}
+
+{% block content %}
+<div class="professor-page">
+    <section class="academic-hero animate-in">
+        <div class="academic-hero__content">
+            <span class="academic-hero__eyebrow">Área do docente</span>
+            <h1>Olá, {{ user.first_name|default:user.username }}</h1>
+            <p>Gerencie notas e frequência das disciplinas vinculadas ao seu perfil.</p>
+        </div>
+        <div class="academic-hero__stats">
+            <div class="academic-stat-chip">
+                <strong>{{ total_disciplinas }}</strong>
+                <span>Disciplinas</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ total_turmas }}</strong>
+                <span>Turmas</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ total_alunos }}</strong>
+                <span>Alunos</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ total_avaliacoes }}</strong>
+                <span>Notas</span>
+            </div>
+        </div>
+    </section>
+
+    {% if disciplinas %}
+    <div class="professor-disciplines-grid">
+        {% for td in disciplinas %}
+        <article class="card card-edumanager professor-discipline-card animate-in">
+            <header class="professor-discipline-card__header">
+                <div class="professor-discipline-card__title">
+                    <span class="professor-discipline-card__code">{{ td.disciplina.codigo }}</span>
+                    <h2>{{ td.disciplina.nome }}</h2>
+                </div>
+                <span class="professor-discipline-card__hours">{{ td.carga_horaria }}h</span>
+            </header>
+
+            <div class="professor-discipline-card__body">
+                <ul class="professor-discipline-card__meta">
+                    <li>
+                        <i class="bi bi-collection"></i>
+                        <span>{{ td.turma.codigo }} — {{ td.turma.nome }}</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-mortarboard"></i>
+                        <span>{{ td.turma.curso.nome }}</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-calendar3"></i>
+                        <span>Ano {{ td.turma.ano_letivo }} · {{ td.turma.get_turno_display }}</span>
+                    </li>
+                </ul>
+
+                <div class="professor-discipline-card__stats">
+                    <div class="professor-mini-stat">
+                        <strong>{{ td.num_alunos }}</strong>
+                        <span>Alunos</span>
+                    </div>
+                    <div class="professor-mini-stat">
+                        <strong>{{ td.num_avaliacoes }}</strong>
+                        <span>Notas lançadas</span>
+                    </div>
+                </div>
+
+                <div class="professor-discipline-card__actions">
+                    <a href="{% url 'evaluations:lancar_notas' td.pk %}" class="btn btn-edumanager btn-sm">
+                        <i class="bi bi-pencil"></i> Lançar notas
+                    </a>
+                    <a href="{% url 'evaluations:lancar_frequencia' td.pk %}" class="btn btn-outline-edumanager btn-sm">
+                        <i class="bi bi-calendar-check"></i> Frequência
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state animate-in">
+        <i class="bi bi-journal-x"></i>
+        <p>Nenhuma disciplina vinculada ao seu perfil.</p>
+        <small>Entre em contato com a coordenação para vincular turmas e disciplinas.</small>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

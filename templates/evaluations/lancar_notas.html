@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Lançar Notas{% endblock %}
+{% block topbar_title %}Lançar Notas{% endblock %}
+
+{% block content %}
+<div class="professor-action-page">
+    <section class="academic-hero animate-in">
+        <div class="academic-hero__content">
+            <a href="{% url 'evaluations:professor_dashboard' %}" class="professor-action-page__back">
+                <i class="bi bi-arrow-left"></i> Voltar ao painel
+            </a>
+            <span class="academic-hero__eyebrow">Lançamento de avaliações</span>
+            <h1>{{ turma_disciplina.disciplina.nome }}</h1>
+            <p>{{ turma_disciplina.turma.codigo }} · {{ turma_disciplina.turma.nome }} · {{ turma_disciplina.turma.curso.nome }}</p>
+        </div>
+        <div class="academic-hero__stats">
+            <div class="academic-stat-chip">
+                <strong>{{ matriculas.count }}</strong>
+                <span>Alunos</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ avaliacoes|length }}</strong>
+                <span>Registros</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="professor-action-grid">
+        <aside class="card card-edumanager professor-form-card animate-in animate-in-delay-1">
+            <div class="professor-form-card__head">
+                <div class="professor-form-card__icon"><i class="bi bi-plus-circle"></i></div>
+                <div>
+                    <h2>Nova avaliação</h2>
+                    <p>Preencha os dados e lance a nota do aluno.</p>
+                </div>
+            </div>
+            <div class="professor-form-card__body">
+                <form method="post" class="professor-form" novalidate>
+                    {% csrf_token %}
+
+                    <div class="professor-form__group">
+                        <label for="{{ form.matricula.id_for_label }}">Aluno</label>
+                        {{ form.matricula }}
+                        {% if form.matricula.errors %}<span class="professor-form__error">{{ form.matricula.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="professor-form__group">
+                        <label for="{{ form.tipo.id_for_label }}">Tipo de avaliação</label>
+                        {{ form.tipo }}
+                        {% if form.tipo.errors %}<span class="professor-form__error">{{ form.tipo.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="professor-form__group">
+                        <label for="{{ form.titulo.id_for_label }}">Título / descrição</label>
+                        {{ form.titulo }}
+                        {% if form.titulo.errors %}<span class="professor-form__error">{{ form.titulo.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <div class="professor-form__row">
+                        <div class="professor-form__group">
+                            <label for="{{ form.nota.id_for_label }}">Nota (0–10)</label>
+                            {{ form.nota }}
+                            {% if form.nota.errors %}<span class="professor-form__error">{{ form.nota.errors.0 }}</span>{% endif %}
+                        </div>
+                        <div class="professor-form__group">
+                            <label for="{{ form.peso.id_for_label }}">Peso</label>
+                            {{ form.peso }}
+                            {% if form.peso.errors %}<span class="professor-form__error">{{ form.peso.errors.0 }}</span>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="professor-form__group">
+                        <label for="{{ form.data_avaliacao.id_for_label }}">Data da avaliação</label>
+                        {{ form.data_avaliacao }}
+                        {% if form.data_avaliacao.errors %}<span class="professor-form__error">{{ form.data_avaliacao.errors.0 }}</span>{% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-edumanager w-100 professor-form__submit">
+                        <i class="bi bi-check2-circle"></i> Lançar nota
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <section class="card card-edumanager professor-history-card animate-in animate-in-delay-2">
+            <div class="professor-history-card__head">
+                <div>
+                    <h2>Notas lançadas</h2>
+                    <p>Histórico recente de avaliações nesta disciplina.</p>
+                </div>
+            </div>
+            <div class="professor-history-card__body">
+                {% if avaliacoes %}
+                <div class="table-responsive">
+                    <table class="table table-edumanager table-hover mb-0 datatable">
+                        <thead>
+                            <tr>
+                                <th>Aluno</th>
+                                <th>Avaliação</th>
+                                <th>Tipo</th>
+                                <th>Nota</th>
+                                <th>Peso</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for av in avaliacoes %}
+                            <tr>
+                                <td>
+                                    <span class="professor-student-name">{{ av.matricula.aluno.get_full_name }}</span>
+                                </td>
+                                <td>{{ av.titulo }}</td>
+                                <td><span class="professor-tag">{{ av.get_tipo_display }}</span></td>
+                                <td>
+                                    <span class="professor-grade {% if av.nota >= 7 %}professor-grade--ok{% else %}professor-grade--low{% endif %}">
+                                        {{ av.nota }}
+                                    </span>
+                                </td>
+                                <td>{{ av.peso }}</td>
+                                <td>{{ av.data_avaliacao|date:"d/m/Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-clipboard-data"></i>
+                    <p class="mb-0">Nenhuma nota lançada ainda.</p>
+                    <small>Use o formulário ao lado para registrar a primeira avaliação.</small>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

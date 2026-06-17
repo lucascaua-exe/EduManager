@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Relatórios{% endblock %}
+{% block topbar_title %}Relatórios PDF{% endblock %}
+
+{% block content %}
+<div class="reports-page">
+    <section class="academic-hero animate-in">
+        <div class="academic-hero__content">
+            <span class="academic-hero__eyebrow">Documentos oficiais</span>
+            <h1>Relatórios em PDF</h1>
+            <p>Gere boletins e relatórios acadêmicos prontos para impressão ou compartilhamento.</p>
+        </div>
+        <div class="academic-hero__stats">
+            <div class="academic-stat-chip">
+                <strong>{{ total_turmas }}</strong>
+                <span>Turmas</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ total_disciplinas }}</strong>
+                <span>Disciplinas</span>
+            </div>
+            <div class="academic-stat-chip">
+                <strong>{{ total_boletins }}</strong>
+                <span>Boletins</span>
+            </div>
+        </div>
+    </section>
+
+    <div id="reportsAlert" class="reports-alert d-none" role="alert"></div>
+
+    <div class="reports-grid">
+        <article class="card card-edumanager reports-card animate-in animate-in-delay-1">
+            <div class="reports-card__head reports-card__head--primary">
+                <div class="reports-card__icon"><i class="bi bi-people"></i></div>
+                <div>
+                    <h2>Relatório por turma</h2>
+                    <p>Resumo de aprovações, reprovações e pendências da turma.</p>
+                </div>
+            </div>
+            <div class="reports-card__body">
+                <label class="reports-label" for="selectTurma">Turma</label>
+                <select class="form-select reports-select" id="selectTurma" aria-label="Selecionar turma">
+                    <option value="">Selecione uma turma...</option>
+                    {% for turma in turmas %}
+                    <option value="{% url 'reports:pdf_turma' turma.pk %}">
+                        {{ turma.codigo }} — {{ turma.nome }} ({{ turma.ano_letivo }})
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="button" class="btn btn-edumanager w-100 reports-download" data-select="selectTurma" disabled>
+                    <i class="bi bi-download"></i> Baixar PDF
+                </button>
+            </div>
+        </article>
+
+        <article class="card card-edumanager reports-card animate-in animate-in-delay-2">
+            <div class="reports-card__head reports-card__head--secondary">
+                <div class="reports-card__icon"><i class="bi bi-journal-bookmark"></i></div>
+                <div>
+                    <h2>Relatório por disciplina</h2>
+                    <p>Notas, frequência e situação final dos alunos na disciplina.</p>
+                </div>
+            </div>
+            <div class="reports-card__body">
+                <label class="reports-label" for="selectDisciplina">Disciplina / turma</label>
+                <select class="form-select reports-select" id="selectDisciplina" aria-label="Selecionar disciplina">
+                    <option value="">Selecione uma disciplina...</option>
+                    {% for td in disciplinas %}
+                    <option value="{% url 'reports:pdf_disciplina' td.pk %}">
+                        {{ td.disciplina.nome }} — {{ td.turma.codigo }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="button" class="btn btn-edumanager w-100 reports-download" data-select="selectDisciplina" disabled>
+                    <i class="bi bi-download"></i> Baixar PDF
+                </button>
+            </div>
+        </article>
+
+        <article class="card card-edumanager reports-card animate-in animate-in-delay-3">
+            <div class="reports-card__head reports-card__head--accent">
+                <div class="reports-card__icon"><i class="bi bi-person-badge"></i></div>
+                <div>
+                    <h2>Boletim do aluno</h2>
+                    <p>Boletim individual com médias, frequência e situação por disciplina.</p>
+                </div>
+            </div>
+            <div class="reports-card__body">
+                <label class="reports-label" for="selectAluno">Aluno matriculado</label>
+                <select class="form-select reports-select" id="selectAluno" aria-label="Selecionar aluno">
+                    <option value="">Selecione um aluno...</option>
+                    {% for matricula in matriculas_ativas %}
+                    <option value="{% url 'reports:pdf_aluno' matricula.pk %}">
+                        {{ matricula.aluno.get_full_name }} — {{ matricula.turma.codigo }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="button" class="btn btn-edumanager w-100 reports-download" data-select="selectAluno" disabled>
+                    <i class="bi bi-download"></i> Baixar PDF
+                </button>
+            </div>
+        </article>
+    </div>
+
+    <section class="reports-help animate-in animate-in-delay-4">
+        <div class="reports-help__icon"><i class="bi bi-info-circle"></i></div>
+        <div>
+            <h3>Como funciona</h3>
+            <p>Selecione o item desejado em cada card e clique em <strong>Baixar PDF</strong>. O arquivo é gerado com os dados mais recentes do sistema.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reports.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero animate-in">
+    <div class="dashboard-hero__content">
+        <span class="dashboard-hero__eyebrow">Visão geral</span>
+        <h1>Olá, {{ user.first_name|default:user.username }}</h1>
+        <p>Indicadores consolidados de matrículas, desempenho e operação acadêmica.</p>
+    </div>
+    <div class="dashboard-hero__actions">
+        <a href="{% url 'reports:index' %}" class="btn btn-edumanager">
+            <i class="bi bi-file-earmark-pdf"></i> Relatórios PDF
+        </a>
+        <a href="{% url 'academic:cursos' %}" class="btn btn-outline-edumanager">
+            <i class="bi bi-mortarboard"></i> Acadêmico
+        </a>
+        <a href="/admin/" class="btn btn-outline-edumanager">
+            <i class="bi bi-gear"></i> Administração
+        </a>
+    </div>
+</section>
+
+<div class="row g-3 g-lg-4 mb-4">
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-1">
+        <div class="dashboard-kpi">
+            <div class="dashboard-kpi__icon dashboard-kpi__icon--primary">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="dashboard-kpi__body">
+                <span class="dashboard-kpi__value" data-count="{{ stats.total_alunos }}">0</span>
+                <span class="dashboard-kpi__label">Alunos ativos</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-2">
+        <div class="dashboard-kpi">
+            <div class="dashboard-kpi__icon dashboard-kpi__icon--secondary">
+                <i class="bi bi-person-workspace"></i>
+            </div>
+            <div class="dashboard-kpi__body">
+                <span class="dashboard-kpi__value" data-count="{{ stats.total_professores }}">0</span>
+                <span class="dashboard-kpi__label">Professores</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-3">
+        <div class="dashboard-kpi">
+            <div class="dashboard-kpi__icon dashboard-kpi__icon--accent">
+                <i class="bi bi-collection"></i>
+            </div>
+            <div class="dashboard-kpi__body">
+                <span class="dashboard-kpi__value" data-count="{{ stats.total_turmas }}">0</span>
+                <span class="dashboard-kpi__label">Turmas ativas</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3 animate-in animate-in-delay-4">
+        <div class="dashboard-kpi">
+            <div class="dashboard-kpi__icon dashboard-kpi__icon--primary">
+                <i class="bi bi-journal-check"></i>
+            </div>
+            <div class="dashboard-kpi__body">
+                <span class="dashboard-kpi__value" data-count="{{ stats.total_matriculas }}">0</span>
+                <span class="dashboard-kpi__label">Matrículas ativas</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 g-lg-4 mb-4">
+    <div class="col-lg-8 animate-in animate-in-delay-2">
+        <div class="card card-edumanager dashboard-chart-card h-100">
+            <div class="dashboard-chart-card__header">
+                <div>
+                    <h5>Matrículas por curso</h5>
+                    <p>Distribuição de alunos matriculados nos cursos ativos</p>
+                </div>
+                <span class="dashboard-chart-card__badge">{{ stats.total_cursos }} cursos</span>
+            </div>
+            <div class="dashboard-chart-card__body">
+                <canvas id="chartMatriculasCurso" height="120" aria-label="Gráfico de matrículas por curso"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 animate-in animate-in-delay-3">
+        <div class="card card-edumanager dashboard-chart-card h-100">
+            <div class="dashboard-chart-card__header">
+                <div>
+                    <h5>Desempenho acadêmico</h5>
+                    <p>Situação por disciplina matriculada</p>
+                </div>
+            </div>
+            <div class="dashboard-chart-card__body dashboard-chart-card__body--doughnut">
+                <canvas id="chartSituacao" height="200" aria-label="Gráfico de situação acadêmica"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 g-lg-4 mb-4">
+    <div class="col-lg-4 animate-in">
+        <div class="card card-edumanager dashboard-chart-card h-100">
+            <div class="dashboard-chart-card__header">
+                <div>
+                    <h5>Turmas por turno</h5>
+                    <p>Oferta por período</p>
+                </div>
+            </div>
+            <div class="dashboard-chart-card__body dashboard-chart-card__body--doughnut">
+                <canvas id="chartTurnos" height="200" aria-label="Gráfico de turmas por turno"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8 animate-in animate-in-delay-2">
+        <div class="card card-edumanager dashboard-chart-card h-100">
+            <div class="dashboard-chart-card__header">
+                <div>
+                    <h5>Evolução das médias</h5>
+                    <p>Média das avaliações nos últimos 6 meses</p>
+                </div>
+            </div>
+            <div class="dashboard-chart-card__body">
+                <canvas id="chartMediasMes" height="120" aria-label="Gráfico de médias mensais"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 g-lg-4">
+    <div class="col-xl-4 animate-in animate-in-delay-2">
+        <div class="card card-edumanager dashboard-side-panel h-100">
+            <div class="card-header border-0 bg-transparent pt-4 px-4 pb-0">
+                <h5 class="mb-0"><i class="bi bi-activity me-2 text-edu-secondary"></i>Indicadores-chave</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <div class="dashboard-metric">
+                    <div class="dashboard-metric__top">
+                        <span>Média geral</span>
+                        <strong>{% if stats.media_geral %}{{ stats.media_geral|floatformat:1 }}{% else %}—{% endif %}</strong>
+                    </div>
+                    <div class="dashboard-metric__bar">
+                        <span style="width: {% if stats.media_geral %}{% widthratio stats.media_geral 10 100 %}{% else %}0{% endif %}%;"></span>
+                    </div>
+                    <small>Escala de 0 a 10 · mínimo para aprovação: 7,0</small>
+                </div>
+
+                <div class="dashboard-metric">
+                    <div class="dashboard-metric__top">
+                        <span>Taxa de presença</span>
+                        <strong>{{ stats.taxa_presenca|floatformat:1 }}%</strong>
+                    </div>
+                    <div class="dashboard-metric__bar dashboard-metric__bar--secondary">
+                        <span style="width: {{ stats.taxa_presenca }}%;"></span>
+                    </div>
+                    <small>Frequência mínima exigida: 75%</small>
+                </div>
+
+                <div class="dashboard-mini-stats">
+                    <div class="dashboard-mini-stats__item">
+                        <i class="bi bi-mortarboard"></i>
+                        <div>
+                            <strong>{{ stats.total_cursos }}</strong>
+                            <span>Cursos</span>
+                        </div>
+                    </div>
+                    <div class="dashboard-mini-stats__item">
+                        <i class="bi bi-book"></i>
+                        <div>
+                            <strong>{{ stats.total_disciplinas }}</strong>
+                            <span>Disciplinas</span>
+                        </div>
+                    </div>
+                    <div class="dashboard-mini-stats__item">
+                        <i class="bi bi-star"></i>
+                        <div>
+                            <strong>{{ stats.total_avaliacoes }}</strong>
+                            <span>Notas</span>
+                        </div>
+                    </div>
+                    <div class="dashboard-mini-stats__item">
+                        <i class="bi bi-calendar-check"></i>
+                        <div>
+                            <strong>{{ stats.total_frequencias }}</strong>
+                            <span>Frequências</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 animate-in animate-in-delay-3">
+        <div class="card card-edumanager dashboard-chart-card h-100">
+            <div class="dashboard-chart-card__header">
+                <div>
+                    <h5>Tipos de avaliação</h5>
+                    <p>Distribuição de notas lançadas</p>
+                </div>
+            </div>
+            <div class="dashboard-chart-card__body dashboard-chart-card__body--doughnut">
+                <canvas id="chartTiposAvaliacao" height="200" aria-label="Gráfico de tipos de avaliação"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 animate-in animate-in-delay-4">
+        <div class="card card-edumanager dashboard-chart-card h-100">
+            <div class="dashboard-chart-card__header">
+                <div>
+                    <h5>Status das matrículas</h5>
+                    <p>Panorama geral de vínculos</p>
+                </div>
+            </div>
+            <div class="dashboard-chart-card__body dashboard-chart-card__body--doughnut">
+                <canvas id="chartMatriculasStatus" height="200" aria-label="Gráfico de status de matrículas"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 g-lg-4 mt-1">
+    <div class="col-12 animate-in animate-in-delay-5">
+        <div class="card card-edumanager dashboard-table-card">
+            <div class="dashboard-chart-card__header px-4 pt-4 pb-0">
+                <div>
+                    <h5>Turmas em operação</h5>
+                    <p>Acesso rápido às turmas ativas do ano letivo</p>
+                </div>
+                <a href="{% url 'academic:cursos' %}" class="btn btn-sm btn-outline-edumanager">Ver acadêmico</a>
+            </div>
+            <div class="card-body p-0 px-3 pb-3 pt-3">
+                <div class="table-responsive">
+                    <table class="table table-edumanager table-hover mb-0 datatable">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Turma</th>
+                                <th>Curso</th>
+                                <th>Turno</th>
+                                <th>Ano</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for turma in turmas_recentes %}
+                            <tr>
+                                <td><span class="dashboard-table-code">{{ turma.codigo }}</span></td>
+                                <td>{{ turma.nome }}</td>
+                                <td>{{ turma.curso.nome }}</td>
+                                <td>{{ turma.get_turno_display }}</td>
+                                <td>{{ turma.ano_letivo }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'academic:turma_detail' turma.pk %}" class="btn btn-sm btn-outline-edumanager">
+                                        Detalhes
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Nenhuma turma cadastrada.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"dashboard-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+{% endblock %}

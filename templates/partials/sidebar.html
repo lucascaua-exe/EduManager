@@ -1,0 +1,70 @@
+{% load static %}
+<aside class="app-sidebar" id="appSidebar" aria-label="Menu principal">
+    <div class="app-sidebar__inner">
+        <div class="app-sidebar__head">
+            <a class="app-sidebar__brand" href="{% url 'dashboard' %}" aria-label="EduManager — Início">
+                <img src="{% static 'img/logo.png' %}" alt="" width="677" height="369" decoding="async">
+                <span class="app-sidebar__brand-text">EduManager</span>
+            </a>
+            <button type="button" class="app-sidebar__close d-lg-none" id="sidebarClose" aria-label="Fechar menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <nav class="app-sidebar__nav">
+            {% if user.is_administrador %}
+            <span class="app-sidebar__section">Principal</span>
+            <a class="app-sidebar__link" href="{% url 'dashboard' %}" title="Dashboard">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a class="app-sidebar__link" href="{% url 'academic:cursos' %}" title="Acadêmico">
+                <i class="bi bi-mortarboard"></i>
+                <span>Acadêmico</span>
+            </a>
+            <a class="app-sidebar__link" href="{% url 'reports:index' %}" title="Relatórios">
+                <i class="bi bi-file-earmark-pdf"></i>
+                <span>Relatórios</span>
+            </a>
+
+            <span class="app-sidebar__section">Sistema</span>
+            <a class="app-sidebar__link" href="/admin/" title="Administração">
+                <i class="bi bi-gear"></i>
+                <span>Administração</span>
+            </a>
+            {% elif user.is_professor %}
+            <span class="app-sidebar__section">Professor</span>
+            <a class="app-sidebar__link" href="{% url 'evaluations:professor_dashboard' %}" title="Disciplinas">
+                <i class="bi bi-journal-text"></i>
+                <span>Disciplinas</span>
+            </a>
+            {% elif user.is_aluno %}
+            <span class="app-sidebar__section">Aluno</span>
+            <a class="app-sidebar__link" href="{% url 'evaluations:boletim' %}" title="Boletim">
+                <i class="bi bi-card-list"></i>
+                <span>Boletim</span>
+            </a>
+            <a class="app-sidebar__link" href="{% url 'academic:minhas_matriculas' %}" title="Matrículas">
+                <i class="bi bi-book"></i>
+                <span>Matrículas</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="app-sidebar__foot">
+            <div class="app-sidebar__user">
+                <div class="app-sidebar__avatar" aria-hidden="true">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="app-sidebar__user-info">
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    <span>{{ user.get_perfil_display }}</span>
+                </div>
+            </div>
+            <a class="app-sidebar__link app-sidebar__link--logout" href="{% url 'accounts:logout' %}" title="Sair">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Sair</span>
+            </a>
+        </div>
+    </div>
+</aside>

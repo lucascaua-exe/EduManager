@@ -1,0 +1,22 @@
+{% load static %}
+{% if variant == 'card' %}
+<div class="logo-card">
+    <img src="{% static 'img/logo.png' %}" alt="EduManager" width="677" height="369" fetchpriority="high" decoding="async">
+</div>
+{% elif variant == 'hero-login' %}
+<div class="logo-hero logo-hero--login" role="img" aria-label="EduManager — Sistema de Gestão Escolar">
+    <img src="{% static 'img/logo.png' %}" alt="" width="677" height="369" fetchpriority="high" decoding="async">
+</div>
+{% elif variant == 'hero' %}
+<div class="logo-hero" role="img" aria-label="EduManager — Sistema de Gestão Escolar">
+    <img src="{% static 'img/logo.png' %}" alt="" width="677" height="369" fetchpriority="high" decoding="async">
+</div>
+{% elif variant == 'hero-mobile' %}
+<div class="logo-hero logo-hero--mobile" role="img" aria-label="EduManager">
+    <img src="{% static 'img/logo.png' %}" alt="" width="677" height="369" fetchpriority="high" decoding="async">
+</div>
+{% else %}
+<span class="logo-brand">
+    <img src="{% static 'img/logo.png' %}" alt="EduManager" width="677" height="369" fetchpriority="high" decoding="async">
+</span>
+{% endif %}

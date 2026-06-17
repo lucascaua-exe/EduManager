@@ -1,0 +1,56 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | EduManager{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">EduManager — Administração</a>
+</h1>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #004A80;
+        --secondary: #00A896;
+        --accent: #48CAE4;
+        --dark: #002B4D;
+    }
+    body {
+        font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    }
+    #header {
+        background: linear-gradient(135deg, #002B4D, #004A80);
+        box-shadow: 0 2px 12px rgba(0, 43, 77, 0.2);
+    }
+    div.breadcrumbs {
+        background: #00A896;
+        color: #fff;
+    }
+    div.breadcrumbs a { color: #fff; }
+    .module h2, .module caption, .inline-group h2 {
+        background: linear-gradient(135deg, #004A80, #0066A8);
+    }
+    a:link, a:visited { color: #004A80; }
+    .button, input[type=submit], input[type=button], .submit-row input, button {
+        background: linear-gradient(135deg, #004A80, #00A896);
+        border-radius: 8px;
+        transition: filter 0.2s;
+    }
+    .button:hover, input[type=submit]:hover, input[type=button]:hover {
+        filter: brightness(1.08);
+    }
+    #branding h1, #branding h1 a:link, #branding h1 a:visited {
+        color: #fff;
+        font-weight: 700;
+    }
+    #content-main .module {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 43, 77, 0.06);
+    }
+</style>
+{% endblock %}
